@@ -1,7 +1,7 @@
 /*
  * llms.txt (https://llmstxt.org) shipped INSIDE the published artifacts, so an
  * AI tool that has the dependency (in a Gradle cache, a sources jar, an AAR)
- * finds its documentation without the docs site. `template.publish` wires it:
+ * finds its documentation without the docs site. `appcontext.publish` wires it:
  * each module generates its own pair from Dokka's Markdown output and packs it
  * into every jar/AAR it publishes, under META-INF/<groupId>/<artifactId>/.
  *
@@ -78,7 +78,7 @@ abstract class GenerateLlmsTxt : DefaultTask() {
     fun generate() {
         val site = siteUrl.get()
         val header = "# ${title.get()}\n\n> ${summary.get()}\n\n" +
-            "Kotlin Multiplatform artifact `${coordinates.get()}` (iOS, macOS, Android, JVM).\n"
+            "Kotlin Multiplatform (Android) artifact `${coordinates.get()}`.\n"
         val out = outputDirectory.get().asFile
         out.mkdirs()
         out.resolve("llms.txt").writeText(

@@ -1,17 +1,9 @@
-# __DISPLAY_NAME__ docs site.
-#
-# Source of truth for docs structure. Auto-discovery is deliberately disabled —
-# explicit `nav:` keeps page ordering deterministic, the way Wire does it.
-#
-# Build:
-#   .venv/bin/mkdocs serve   # local preview at http://localhost:8000
-#   .venv/bin/mkdocs build --strict   # fails on broken internal links / nav drift
-
-site_name: __DISPLAY_NAME__
-site_description: A Kotlin Multiplatform library for iOS, macOS, Android, and JVM.
-site_url: https://happycodelucky.github.io/__REPO__/
-repo_name: happycodelucky/__REPO__
-repo_url: https://github.com/happycodelucky/__REPO__
+# AppContext docs site.
+site_name: AppContext
+site_description: Shared Android Application Context holder and opt-in Activity tracker for Kotlin Multiplatform libraries.
+site_url: https://happycodelucky.github.io/appcontext-kmp/
+repo_name: happycodelucky/appcontext-kmp
+repo_url: https://github.com/happycodelucky/appcontext-kmp
 edit_uri: edit/main/docs/
 copyright: Copyright &copy; 2026 Paul Bates
 
@@ -32,7 +24,7 @@ theme:
     - search.highlight
     - content.code.copy
     - content.code.annotate
-    - content.tabs.link        # link Android/iOS/macOS tabs across pages
+    - content.tabs.link
     - content.action.edit
   palette:
     - media: "(prefers-color-scheme: light)"
@@ -56,7 +48,6 @@ theme:
     repo: fontawesome/brands/github
 
 markdown_extensions:
-  # Core
   - abbr
   - admonition
   - attr_list
@@ -67,7 +58,6 @@ markdown_extensions:
   - toc:
       permalink: true
       toc_depth: 3
-  # PyMdown — same set Wire uses, plus a couple we want for callouts.
   - pymdownx.details
   - pymdownx.highlight:
       anchor_linenums: true
@@ -89,16 +79,8 @@ markdown_extensions:
 
 plugins:
   - search
-  # mkdocs-macros: lets markdown use {{ version }} placeholders that resolve
-  # at build time. `main.py` in the repo root computes `version` from the
-  # latest published GitHub release (or `main` in local dev), so version
-  # pins in install snippets stay in lockstep with the actual release.
   - macros:
       module_name: main
-  # llms.txt (https://llmstxt.org): an index of the site for AI tools, at
-  # /llms.txt, plus /llms-full.txt with every listed page inlined. Built from
-  # the rendered pages (macros already applied), so it never goes stale; not
-  # committed anywhere. A new page goes in `nav:` AND in a section here.
   - llmstxt:
       full_output: llms-full.txt
       sections:
@@ -120,9 +102,8 @@ plugins:
 extra:
   social:
     - icon: fontawesome/brands/github
-      link: https://github.com/happycodelucky/__REPO__
+      link: https://github.com/happycodelucky/appcontext-kmp
 
-# Explicit nav — never auto-discovered. Page ordering matters; this file is the truth.
 nav:
   - Overview: index.md
   - Getting started: getting-started.md
@@ -133,11 +114,7 @@ nav:
     - recipes/example.md
   - Platforms:
     - platforms/android.md
-    - platforms/ios.md
-    - platforms/macos.md
-    - platforms/jvm.md
   - API reference: reference.md
   - Changelog: changelog.md
 
-# Strict mode: fail the build on a broken link or a dead anchor.
 strict: true

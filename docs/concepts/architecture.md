@@ -4,29 +4,33 @@ title: Architecture
 
 # Architecture
 
-TODO: describe how __DISPLAY_NAME__ is put together. The template ships with an
-architecture worth keeping in mind as you flesh this out:
+## One shared `androidx.startup.Initializer`
 
-## Headless library
+`AppContextInitializer` is a public `androidx.startup.Initializer<Context>`
+registered inside `AppContext`'s merged `AndroidManifest.xml` using
+`tools:node="merge"` on `androidx.startup.InitializationProvider`.
 
-The library is headless — it contains no UI. It exposes a public Kotlin API that
-each platform's application layer drives. Keeping it UI-free is what lets the
-same code back an Android app, an iOS/macOS app, and a JVM service.
+1. During Android process startup (before `Application.onCreate`),
+   `InitializationProvider` invokes `AppContextInitializer.create(context)`.
+2. `AppContext.install(context)` unwraps `context.applicationContext` (never
+   retaining a short-lived `Activity` or `Service` `Context`) and stores it in a
+   lock-free `kotlinx.atomicfu.atomic` reference using first-writer-wins CAS.
+3. Bundled consumer ProGuard rules (`consumer-rules.pro`) keep
+   `AppContextInitializer` and its public no-arg constructor intact through R8
+   minification.
 
-## Apple intermediate source set
+## Why `ActivityTracker` is separate and opt-in
 
-iOS and macOS share an Apple intermediate source set. Code common to every Apple
-target lives there once, above the per-target (`iosArm64`, `iosSimulatorArm64`,
-`macosArm64`) leaves, so Apple-specific behaviour isn't duplicated.
+Holding a process-wide reference to an `Activity` comes with real trade-offs
+(lifecycle transitions, multi-window ambiguity, and memory leak risk if not
+cleared promptly). Keeping `ActivityTracker` separate from `AppContext` means:
 
-## Dual distribution
-
-The same library ships through two channels:
-
-- **Maven Central** for Gradle / KMP consumers — Android AAR, multiplatform
-  metadata, and per-target klibs.
-- **GitHub Releases** (via KMMBridge) for pure-Swift SPM consumers — a
-  SKIE-enhanced `__FRAMEWORK__.xcframework` zip referenced from `Package.swift`.
-
-See [Publishing](https://github.com/happycodelucky/__REPO__/blob/main/.github/PUBLISHING.md)
-for how the two channels are produced.
+- Consumers that only need `Application` `Context` (for `ConnectivityManager`,
+  `WifiManager`, `NsdManager`, `WorkManager`, etc.) never register
+  `ActivityLifecycleCallbacks`.
+- When started via `ActivityTracker.start()`, `onActivityPaused` and
+  `onActivityDestroyed` clear `currentActivity` only when the callback's
+  `Activity` is still the active reference (`===`), preventing overlapping
+  A → B resume/pause transitions from clobbering Activity B with `null`.
+- Calling `ActivityTracker.stop()` unregisters the callbacks, clears
+  `currentActivity` to `null`, and ignores any late stale callbacks.
