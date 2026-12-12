@@ -25,8 +25,8 @@ implementation("com.happycodelucky.appcontext:appcontext-testing:<version>")
 `AppContextInitializer` runs automatically during AndroidX App Startup (before `Application.onCreate`), so libraries and apps can read `AppContext` with zero setup:
 
 ```kotlin
-val context = AppContext.context
-val application = AppContext.application
+val context = AppContext.context          // default for almost all Android APIs (getSystemService, filesDir, WorkManager, …)
+val application = AppContext.application  // same instance typed as Application (for lifecycle/component callbacks)
 ```
 
 If your own library runs an `androidx.startup.Initializer`, declare `AppContextInitializer` as a dependency so AndroidX guarantees `AppContext` is initialized first:

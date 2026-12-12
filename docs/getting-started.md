@@ -12,7 +12,11 @@ the application `Context` automatically before `Application.onCreate`:
 ```kotlin
 import com.happycodelucky.appcontext.AppContext
 
+// Default for almost all Android APIs (getSystemService, filesDir, WorkManager, …):
 val context = AppContext.context
+
+// Same underlying object typed as Application (only needed for Application-specific APIs
+// like registerActivityLifecycleCallbacks or AndroidViewModel):
 val application = AppContext.application
 ```
 
