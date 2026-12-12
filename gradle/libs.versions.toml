@@ -1,12 +1,10 @@
 # =============================================================================
-# __PROJECT_NAME__ — single source of truth for dependency versions (CLAUDE.md §3).
+# appcontext — single source of truth for dependency versions (CLAUDE.md §3).
 #
 # IMPORTANT: before bumping any version, web-search the latest stable. Versions
 # in training data go stale fast. Stable only on `main` (no EAP / RC / Beta).
-# The Kotlin pin is bounded above by SKIE's supported range — do not bump Kotlin
-# past what SKIE supports.
 #
-# mise.toml pins the non-Gradle tools (JDK, gradle, xcodegen, gh); this catalog
+# mise.toml pins the non-Gradle tools (JDK, gradle, python, gh); this catalog
 # owns everything in the Gradle build graph. The two must agree on the Kotlin /
 # AGP / JDK story (see mise.toml header).
 #
@@ -20,36 +18,21 @@
 [versions]
 
 # --- Toolchain --------------------------------------------------------------
-# Kotlin 2.4.21 is the highest version SKIE 0.10.16 supports. CLAUDE.md §3:
-# "If SKIE doesn't yet support a Kotlin version, we wait. Don't bump Kotlin
-# past SKIE's supported range." This is a paired bump — verify SKIE's changelog
-# states support for the target Kotlin before raising either pin.
-# Kotlin 2.5.0 went stable 2026-12-02, but SKIE 0.10.16's `versionSupport.kotlin`
-# still ends at 2.4.20(2.4.21); 2.5.0 support is open as touchlab/SKIE#215.
-# Ignored in .github/dependabot.yml so automation can't bump it past SKIE.
-# NOTE: KGP 2.4.20–2.4.21 is only *fully* supported up to Gradle 9.7.0 / AGP
-# 9.3.1 (https://kotlinlang.org/docs/gradle-configure-project.html); the Gradle
-# and AGP pins here run ahead of that (AGP 9.5 requires Gradle ≥ 9.6.0). Kotlin
-# says newer Gradle "can also be used … with warnings", and Gradle's own compat
-# table lists itself as tested with Kotlin up to 2.5.0-Beta1. Verified by the
-# full check, not by the compatibility table.
+# Kotlin 2.4.21 matches the sibling KMP libraries (`reachable`, `ssdp-kmp`,
+# `mdns-kmp`, `wake-kmp`, `backgrounder`) so they can consume this artifact's
+# metadata without bumping their own Kotlin floor. Move to 2.5.0 alongside the
+# sibling repos once SKIE supports 2.5.0 (touchlab/SKIE#215).
+# Ignored in .github/dependabot.yml so automation doesn't move ahead of siblings.
 kotlin = "2.4.21"
 # com.android.kotlin.multiplatform.library variant. AGP 9.5 requires Gradle
 # ≥ 9.6.0 (satisfied by the 9.9.4 wrapper) and supports up to API 37.
 agp = "9.5.3"
-# 0.10.15 added Kotlin 2.4.20 support, 0.10.16 added 2.4.21 (changelog 2026-11-10).
-skie = "0.10.16"
-# XCFramework → GitHub Release asset → SPM (CLAUDE.md §8).
-kmmbridge = "1.2.1"
-# Kotlin API doc generator; Dokka v2 task layout. 2.3.0 fixed CVE-2026-84939;
-# 2.3.1 fixes CVE-2026-110879 (Jackson 2.22.4) and drops the deprecated
-# Configuration.isVisible call on Gradle 9+ (Kotlin/dokka#4601).
+# Kotlin API doc generator; Dokka v2 task layout. 2.3.1 fixes CVE-2026-110879
+# (Jackson 2.22.4) and drops the deprecated Configuration.isVisible call on
+# Gradle 9+ (Kotlin/dokka#4601).
 dokka = "2.3.1"
 # vanniktech's gradle-maven-publish-plugin — publishes signed artifacts to the
-# Sonatype Central Portal (central.sonatype.com). Pins the JDK17 / Gradle 9 /
-# AGP 9 floor and supports com.android.kotlin.multiplatform.library publications.
-# Coexists with KMMBridge — each plugin owns its own repository and
-# publish-umbrella task, so there's no cross-contamination.
+# Sonatype Central Portal (central.sonatype.com).
 maven-publish = "0.37.0"
 
 # --- Android SDK ------------------------------------------------------------
@@ -61,36 +44,25 @@ android-compile-sdk = "37"
 # minCompileSdk (convention plugin). Decoupled from android-compile-sdk above, so
 # the sample's need for 37 isn't forced on every consumer (LESSONS B-001).
 # Policy: roughly the API level from ~3 years back. 34 = Android 14 (2023).
-# Raise it only if the library's public API exposes newer Android types.
 android-min-compile-sdk = "34"
 # arm64-v8a only (CLAUDE.md §4).
 android-min-sdk = "30"
-# Bytecode level for the android + jvm targets (read by the convention plugin).
+# Bytecode level for the Android target (read by the convention plugin).
 # A consumer contract — independent of the JDK that runs the build (mise.toml).
 jvm-target = "21"
-
-# --- Apple deployment targets ----------------------------------------------
-ios-deployment-target = "18.0"
-macos-deployment-target = "15.0"
 
 # --- kotlinx ----------------------------------------------------------------
 kotlinx-coroutines = "1.11.0"
 kotlinx-atomicfu = "0.33.0"
 
-# --- Logging ----------------------------------------------------------------
-# Kermit — multiplatform logging, an `implementation` dependency of the library
-# module that logs (CLAUDE.md §5). Not injected by the convention plugin.
-kermit = "2.2.1"
-
 # --- Android startup --------------------------------------------------------
-# androidx.startup — hosts the library's Initializer, which captures the
-# application Context before Application.onCreate (LESSONS D-006).
+# androidx.startup — hosts AppContextInitializer, which captures the application
+# Context before Application.onCreate. Declared as `api` on :appcontext because
+# AppContextInitializer extends androidx.startup.Initializer in the public ABI.
 androidx-startup = "1.2.0"
 
-# --- Sample-app deps (apps/android only — iOS/macOS consume via SPM) ---------
+# --- Sample-app deps (apps/android only) ------------------------------------
 androidx-activity-compose = "1.13.0"
-# 2.11.1 is a pure bug fix (currentStateFlow now returns the same instance);
-# still declares minCompileSdk=37 in its aar-metadata, so no SDK-floor change.
 androidx-lifecycle-runtime-compose = "2.11.1"
 # HELD at 2026.09.00 (maps to Compose 1.12.1 / material3 1.4.0). 2026.11.01+
 # (including 2026.12.00 / Compose 1.13.1) map to Compose 1.13.x, whose
@@ -102,10 +74,6 @@ androidx-compose-bom = "2026.09.00"
 
 # --- Testing ----------------------------------------------------------------
 turbine = "1.2.1"
-# Kotest — assertions + property engine only; runner is kotlin.test (CLAUDE.md §10).
-# 6.2.7 restores compatibility with Gradle 9.9.x — load-bearing for this repo's
-# Gradle 9.9.4 wrapper.
-kotest = "6.2.7"
 
 # --- Lint ------------------------------------------------------------------
 # The ktlint tool itself (io.github.ktlint.core:ktlint-cli in 2.x; moved from
@@ -128,9 +96,6 @@ kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-c
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinx-coroutines" }
 kotlinx-atomicfu = { module = "org.jetbrains.kotlinx:atomicfu", version.ref = "kotlinx-atomicfu" }
 
-# --- Logging ----------------------------------------------------------------
-kermit = { module = "co.touchlab:kermit", version.ref = "kermit" }
-
 # --- Android startup --------------------------------------------------------
 androidx-startup-runtime = { module = "androidx.startup:startup-runtime", version.ref = "androidx-startup" }
 
@@ -140,15 +105,12 @@ androidx-startup-runtime = { module = "androidx.startup:startup-runtime", versio
 # main build and gradle/plugins can never apply different plugin versions.
 kotlin-gradle-plugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
 android-gradle-plugin = { module = "com.android.tools.build:gradle", version.ref = "agp" }
-skie-gradle-plugin = { module = "co.touchlab.skie:co.touchlab.skie.gradle.plugin", version.ref = "skie" }
 dokka-gradle-plugin = { module = "org.jetbrains.dokka:dokka-gradle-plugin", version.ref = "dokka" }
 vanniktech-maven-publish-gradle-plugin = { module = "com.vanniktech:gradle-maven-publish-plugin", version.ref = "maven-publish" }
 
 # --- Sample-app deps (apps/android only) ------------------------------------
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activity-compose" }
 androidx-lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "androidx-lifecycle-runtime-compose" }
-# lifecycle-viewmodel-compose — provides the `viewModel { }` composable. From the
-# same lifecycle BOM line as runtime-compose; version pinned to match.
 androidx-lifecycle-viewmodel-compose = { module = "androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "androidx-lifecycle-runtime-compose" }
 androidx-compose-bom = { module = "androidx.compose:compose-bom", version.ref = "androidx-compose-bom" }
 # These come from the BOM — no version refs.
@@ -158,8 +120,6 @@ androidx-compose-ui-tooling-preview = { module = "androidx.compose.ui:ui-tooling
 
 # --- Testing ----------------------------------------------------------------
 turbine = { module = "app.cash.turbine:turbine", version.ref = "turbine" }
-kotest-assertions-core = { module = "io.kotest:kotest-assertions-core", version.ref = "kotest" }
-kotest-property = { module = "io.kotest:kotest-property", version.ref = "kotest" }
 
 
 [plugins]
@@ -167,21 +127,12 @@ kotest-property = { module = "io.kotest:kotest-property", version.ref = "kotest"
 kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
 android-kotlin-multiplatform-library = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
 # Standard AGP application plugin for the Android sample app (separate from the
-# multiplatform-library variant used by :src).
+# multiplatform-library variant used by :appcontext).
 android-application = { id = "com.android.application", version.ref = "agp" }
 # Compose Compiler plugin shipped by Kotlin since 2.0; pin matches `kotlin`.
-# Applied in the Android sample. AGP 9.0+ ships Kotlin support built in, so no
-# separate kotlin.android alias.
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
-skie = { id = "co.touchlab.skie", version.ref = "skie" }
 dokka = { id = "org.jetbrains.dokka", version.ref = "dokka" }
 ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlint-gradle" }
 detekt = { id = "io.gitlab.arturbosch.detekt", version.ref = "detekt" }
-# kmmbridge-github — applied in src/build.gradle.kts. Publishes the
-# SKIE-enhanced XCFramework zip as a GitHub *Release* asset (public,
-# unauthenticated download) and regenerates the root Package.swift to reference
-# it by URL + checksum. The .github variant is a superset of the core plugin in
-# 1.2.x — applying both produces a duplicate-extension error.
-kmmbridge-github = { id = "co.touchlab.kmmbridge.github", version.ref = "kmmbridge" }
 # Vanniktech Maven Publish — Maven Central Portal upload + GPG signing.
 maven-publish = { id = "com.vanniktech.maven.publish", version.ref = "maven-publish" }

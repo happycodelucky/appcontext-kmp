@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  appcontext — Android library manifest.
+
+  AppContextInitializer is registered with androidx.startup's
+  InitializationProvider so the application Context is captured once, before
+  Application.onCreate. `tools:node="merge"` is load-bearing: every library
+  using androidx.startup declares this same provider at this same authority;
+  with it, the Manifest Merger unions the <meta-data> entries under one
+  provider.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <application>
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            android:exported="false"
+            tools:node="merge">
+            <meta-data
+                android:name="com.happycodelucky.appcontext.AppContextInitializer"
+                android:value="androidx.startup" />
+        </provider>
+    </application>
+
+</manifest>

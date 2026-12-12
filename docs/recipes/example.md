@@ -1,20 +1,50 @@
 ---
-title: Example
+title: Manual startup & testing recipes
 ---
 
-# Example
+# Manual startup & testing recipes
 
-TODO: replace this with a real, task-focused recipe. A recipe answers one
-"how do I…?" question with a short, copy-pasteable snippet and just enough prose
-to explain the moving parts.
+## Apps that disable `InitializationProvider`
+
+If your app removes `androidx.startup.InitializationProvider` in its manifest,
+initialize `AppContext` explicitly in `Application.onCreate()`:
 
 ```kotlin
-import com.happycodelucky.src.Greeter
+import android.app.Application
+import com.happycodelucky.appcontext.AppContext
 
-// A minimal end-to-end example. Swap `Greeter` for your real API.
-val message = Greeter().greet()
-println(message)
+class MyApplication : Application() {
+    override fun onCreate() {
+        super.onCreate()
+        AppContext.install(this)
+    }
+}
 ```
 
-Each recipe page must contain at least one fenced code block — `docs/check.py`
-enforces this for everything under `recipes/`.
+Or trigger the component via `AppInitializer`:
+
+```kotlin
+import androidx.startup.AppInitializer
+import com.happycodelucky.appcontext.AppContextInitializer
+
+AppInitializer.getInstance(this)
+    .initializeComponent(AppContextInitializer::class.java)
+```
+
+## Testing uninitialized and active states
+
+```kotlin
+import com.happycodelucky.appcontext.AppContext
+import com.happycodelucky.appcontext.testing.withAppContext
+import com.happycodelucky.appcontext.testing.withUnsetAppContext
+import kotlin.test.assertFailsWith
+import kotlin.test.assertSame
+
+withUnsetAppContext {
+    assertFailsWith<IllegalStateException> { AppContext.context }
+}
+
+withAppContext(fakeContext) {
+    assertSame(fakeContext, AppContext.context)
+}
+```

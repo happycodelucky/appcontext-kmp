@@ -1,8 +1,8 @@
 /*
- * __PROJECT_NAME__ — root build script.
+ * appcontext — root build script.
  *
- * Plugins are declared here with `apply false`; they're applied in :src and
- * :src-testing (mostly via the `__PROJECT_NAME__.kmp-library` convention
+ * Plugins are declared here with `apply false`; they're applied in :appcontext
+ * and :appcontext-testing (mostly via the `appcontext.kmp-library` convention
  * plugin). This keeps `gradle/libs.versions.toml` as the single source of truth
  * for versions (CLAUDE.md §3).
  */
@@ -12,8 +12,6 @@ plugins {
     alias(libs.plugins.android.kotlin.multiplatform.library) apply false
     alias(libs.plugins.android.application) apply false
     alias(libs.plugins.kotlin.compose) apply false
-    alias(libs.plugins.skie) apply false
-    alias(libs.plugins.kmmbridge.github) apply false
     alias(libs.plugins.maven.publish) apply false
     alias(libs.plugins.ktlint) apply false
     alias(libs.plugins.detekt) apply false
@@ -24,7 +22,7 @@ plugins {
 }
 
 allprojects {
-    group = "com.happycodelucky.__PROJECT_NAME__"
+    group = "com.happycodelucky.appcontext"
     // `version` lives in gradle.properties: the last version released from
     // main, bumped only by the release PR (scripts/changeset.py). CI stamps
     // non-release builds with `-Pversion=…-ci.N`; a pre-release passes its own
@@ -34,9 +32,9 @@ allprojects {
 
 subprojects {
     // ktlint + detekt wire onto the KMP plugin — i.e. onto the published
-    // library modules only (CLAUDE.md §3). The sample apps (`:androidApp`,
-    // `:jvm-cli`) are demo scaffolding, not shipped code, and are intentionally
-    // excluded from Kotlin lint and from CI's check task.
+    // library modules only (CLAUDE.md §3). The sample app (`:androidApp`) is
+    // demo scaffolding, not shipped code, and is intentionally excluded from
+    // Kotlin lint and from CI's check task.
     pluginManager.withPlugin("org.jetbrains.kotlin.multiplatform") {
         apply(plugin = "org.jlleitschuh.gradle.ktlint")
         apply(plugin = "io.gitlab.arturbosch.detekt")
@@ -65,10 +63,8 @@ subprojects {
             buildUponDefaultConfig = true
             // Project overrides layered on the defaults live in config/detekt.
             config.setFrom(rootProject.files("config/detekt/detekt.yml"))
-            // detekt's default source resolution only knows JVM layouts
-            // (src/main/kotlin); point it at the module root so every KMP source
-            // set (commonMain, appleMain, jvmMain, androidHostTest, …) is
-            // scanned. The task filters to *.kt, and build/ output is excluded.
+            // Point detekt at the module root so every KMP source set
+            // (androidMain, androidHostTest, …) is scanned.
             source.setFrom(files("src"))
         }
     }
@@ -76,23 +72,18 @@ subprojects {
 
 // Apply Dokka to the published modules and aggregate into docs/api/.
 dokka {
-    moduleName.set("__DISPLAY_NAME__")
+    moduleName.set("AppContext")
 }
 
 dependencies {
     // Aggregate Dokka HTML from the published modules into the root build
-    // (Dokka v2 pattern). `:src-testing` is a public-API module too — consumers
-    // writing tests want its fakes documented next to the main library.
-    dokka(project(":src"))
-    dokka(project(":src-testing"))
+    // (Dokka v2 pattern). `:appcontext-testing` is a public-API module too.
+    dokka(project(":appcontext"))
+    dokka(project(":appcontext-testing"))
 }
 
 /**
  * Copies Dokka v2 HTML output into docs/api/, where mkdocs picks it up.
- *
- * The aggregated HTML lives at build/dokka/html after
- * dokkaGeneratePublicationHtml. mkdocs looks at docs/api/ when it builds the
- * site; CI runs Dokka before mkdocs.
  */
 tasks.register<Copy>("copyDokkaToDocs") {
     group = "documentation"

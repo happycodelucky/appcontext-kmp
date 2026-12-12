@@ -1,0 +1,17 @@
+public final class com/happycodelucky/appcontext/testing/AppContextTesting {
+	public static final field INSTANCE Lcom/happycodelucky/appcontext/testing/AppContextTesting;
+	public final fun clear ()Lcom/happycodelucky/appcontext/testing/OverrideHandle;
+	public final fun install (Landroid/content/Context;)Lcom/happycodelucky/appcontext/testing/OverrideHandle;
+	public final fun setCurrentActivity (Landroid/app/Activity;)Lcom/happycodelucky/appcontext/testing/OverrideHandle;
+}
+
+public final class com/happycodelucky/appcontext/testing/AppContextTestingKt {
+	public static final fun withAppContext (Landroid/content/Context;Lkotlin/jvm/functions/Function0;)Ljava/lang/Object;
+	public static final fun withCurrentActivity (Landroid/app/Activity;Lkotlin/jvm/functions/Function0;)Ljava/lang/Object;
+	public static final fun withUnsetAppContext (Lkotlin/jvm/functions/Function0;)Ljava/lang/Object;
+}
+
+public abstract interface class com/happycodelucky/appcontext/testing/OverrideHandle {
+	public abstract fun restore ()V
+}
+

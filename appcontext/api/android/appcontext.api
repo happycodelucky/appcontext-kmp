@@ -1,0 +1,32 @@
+public final class com/happycodelucky/appcontext/ActivityTracker {
+	public static final field INSTANCE Lcom/happycodelucky/appcontext/ActivityTracker;
+	public final fun getCurrentActivity ()Lkotlinx/coroutines/flow/StateFlow;
+	public final fun getCurrentActivityOrNull ()Landroid/app/Activity;
+	public final fun isStarted ()Z
+	public final fun setCurrentActivityForTesting (Landroid/app/Activity;)Landroid/app/Activity;
+	public final fun start (Landroid/app/Application;)Z
+	public static synthetic fun start$default (Lcom/happycodelucky/appcontext/ActivityTracker;Landroid/app/Application;ILjava/lang/Object;)Z
+	public final fun stop ()Z
+}
+
+public final class com/happycodelucky/appcontext/AppContext {
+	public static final field INSTANCE Lcom/happycodelucky/appcontext/AppContext;
+	public final fun getApplication ()Landroid/app/Application;
+	public final fun getApplicationOrNull ()Landroid/app/Application;
+	public final fun getContext ()Landroid/content/Context;
+	public final fun getContextOrNull ()Landroid/content/Context;
+	public final fun install (Landroid/content/Context;)Landroid/content/Context;
+	public final fun isInitialized ()Z
+	public final fun replaceForTesting (Landroid/content/Context;)Landroid/content/Context;
+}
+
+public final class com/happycodelucky/appcontext/AppContextInitializer : androidx/startup/Initializer {
+	public fun <init> ()V
+	public fun create (Landroid/content/Context;)Landroid/content/Context;
+	public synthetic fun create (Landroid/content/Context;)Ljava/lang/Object;
+	public fun dependencies ()Ljava/util/List;
+}
+
+public abstract interface annotation class com/happycodelucky/appcontext/InternalAppContextApi : java/lang/annotation/Annotation {
+}
+
