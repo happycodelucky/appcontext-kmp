@@ -27,14 +27,11 @@ Run **Release** from the Actions tab (`workflow_dispatch`):
 
 `dryRun` defaults to **true** for manual runs (`publishToMavenCentral` uploads to Central Portal staging only).
 
-## One-time repository setup (`mise run publish:setup`)
+## One-time repository setup
 
-Run the idempotent setup task to create the `continuous-deployment` GitHub environment (if missing), enable Actions PR creation for `release-pr.yml`, create the `no-changeset` and `dependencies` labels, and stream the four `MAVEN_CENTRAL_*` secrets from macOS Keychain (`maven_central.com` / `Maven Central` + `pinentry-mac`'s `GnuPG` entry) and GPG directly into `gh secret set`:
-
-```bash
-mise run publish:setup --dryrun   # preview without changing GitHub
-mise run publish:setup            # apply (skips already-set secrets; pass --force to rotate)
-```
+1. Create a GitHub environment named **`continuous-deployment`** (Settings → Environments) and set the four `MAVEN_CENTRAL_*` secrets below on it.
+2. Enable **Settings → Actions → General → Allow GitHub Actions to create and approve pull requests** (so `release-pr.yml` can open the rolling Release PR).
+3. Ensure the `no-changeset` and `dependencies` labels exist on the repository.
 
 ## Credentials
 
